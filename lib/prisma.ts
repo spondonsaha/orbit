@@ -1,0 +1,20 @@
+import { PrismaClient } from "@prisma/client";
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : [],
+    datasources: {
+      db: {
+        url:
+          process.env.DATABASE_URL ??
+          "postgresql://orbit:orbit@localhost:5432/orbit?schema=public",
+      },
+    },
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}

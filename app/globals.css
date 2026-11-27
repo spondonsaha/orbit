@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
+
+body {
+  @apply bg-white font-sans text-fluid text-body-gray antialiased;
+}
+
+::selection {
+  @apply bg-navy text-white;
+}
+
+:focus-visible {
+  @apply outline outline-2 outline-offset-[3px] outline-navy;
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10;
+  }
+
+  .section-padding {
+    @apply py-14 lg:py-24;
+  }
+
+  .eyebrow {
+    @apply font-sans text-eyebrow font-semibold uppercase tracking-[0.05em] text-gold;
+  }
+
+  .hairline {
+    @apply border-t border-divider;
+  }
+
+  .skip-link {
+    @apply sr-only fixed left-4 top-4 z-[100] rounded-button bg-navy px-4 py-3 text-sm font-medium text-white focus:not-sr-only;
+  }
+
+  .site-header {
+    transition: box-shadow 200ms ease, background-color 200ms ease;
+  }
+
+  .site-header.is-shrunk {
+    box-shadow: 0 6px 24px rgb(10 24 46 / 0.08);
+  }
+
+  .site-logo {
+    transform-origin: left center;
+    transition: transform 200ms ease;
+  }
+
+  .site-header.is-shrunk .site-logo {
+    transform: scale(0.88);
+  }
+
+  @media (min-width: 1024px) {
+    .site-header.is-shrunk .site-logo {
+      transform: scale(0.9);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

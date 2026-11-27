@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ProjectStatus {
+  ONGOING
+  UPCOMING
+  COMPLETED
+}
+
+enum Interest {
+  SHARES
+  FLATS
+  PLOTS
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONTACTED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum AdminRole {
+  ADMIN
+  SUPER_ADMIN
+}
+
+model Project {
+  id             String        @id @default(uuid()) @db.Uuid
+  slug           String        @unique
+  name           String
+  tagline        String
+  developer      String?
+  description    String
+  helperText     String
+  status         ProjectStatus @default(ONGOING)
+  locationText   String        @default("Dhaka, Bangladesh")
+  latitude       Decimal?      @db.Decimal(10, 7)
+  longitude      Decimal?      @db.Decimal(11, 7)
+  heroImageUrl   String
+  heroImageAlt   String
+  gallery        Json          @default("[]")
+  seoTitle       String?
+  seoDescription String?
+  displayOrder   Int           @default(0)
+  isPublished    Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  appointments   Appointment[]
+
+  @@index([isPublished, displayOrder])
+}
+
+model Appointment {
+  id            String            @id @default(uuid()) @db.Uuid
+  referenceCode String            @unique
+  fullName      String
+  phone         String
+  email         String?
+  projectId     String            @db.Uuid
+  project       Project           @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  interest      Interest
+  preferredDate DateTime          @db.Date
+  preferredTime String
+  status        AppointmentStatus @default(PENDING)
+  adminNotes    String?
+  consentGiven  Boolean           @default(true)
+  ipHash        String
+  userAgent     String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([preferredDate, preferredTime])
+  @@index([status])
+  @@index([projectId])
+  @@index([createdAt])
+}
+
+model TimeSlot {
+  id          String   @id @default(uuid()) @db.Uuid
+  slotTime    String   @unique
+  isActive    Boolean  @default(true)
+  maxBookings Int      @default(3)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlockedDate {
+  id        String   @id @default(uuid()) @db.Uuid
+  date      DateTime @unique @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+}
+
+model AdminUser {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  createdAt    DateTime  @default(now())
+}
