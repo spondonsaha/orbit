@@ -12,8 +12,7 @@ export function VideoController() {
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as SaveDataNavigator).connection?.saveData ?? false;
-    const smallScreen = window.matchMedia("(max-width: 767px)").matches;
-    if (reduceMotion || saveData || smallScreen) return;
+    if (reduceMotion || saveData) return;
 
     const timer = globalThis.setTimeout(() => setMounted(true), 2000);
     return () => globalThis.clearTimeout(timer);
@@ -22,18 +21,35 @@ export function VideoController() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    let isVisible = false;
+    const playIfVisible = () => {
+      if (isVisible && !document.hidden) void video.play().catch(() => undefined);
+    };
+    const handleVisibility = () => {
+      if (document.hidden) video.pause();
+      else playIfVisible();
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
-          void video.play().catch(() => undefined);
-        } else {
-          video.pause();
-        }
+        isVisible = Boolean(entry?.isIntersecting);
+        if (isVisible) playIfVisible();
+        else video.pause();
       },
       { threshold: 0.15 },
     );
     observer.observe(video);
-    return () => observer.disconnect();
+
+    const rect = video.getBoundingClientRect();
+    isVisible = rect.top < window.innerHeight * 0.9 && rect.bottom > 0;
+    playIfVisible();
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [mounted]);
 
   if (!mounted) return null;
