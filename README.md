@@ -99,9 +99,10 @@ standalone Next.js build on port 3000.
 
 - **Logo:** replace `public/images/orbit-craft-logo.jpeg` (the supplied logo is already in place).
 - **Hero poster/video:** replace `public/images/hero-poster.avif` and
-  `public/video/orbit-craft-hero.mp4`, or set `NEXT_PUBLIC_HERO_VIDEO_URL`. The loaded MP4 is H.264,
-  720px wide, Web-optimized and muted; the poster is the LCP element, so keep it compressed and
-  correctly cropped. Video is skipped on small screens, reduced-motion and Save-Data connections.
+  `public/video/orbit-craft-hero.mp4`, or set `NEXT_PUBLIC_HERO_VIDEO_URL`. The loaded MP4 is an 8s,
+  720px wide, muted H.264 loop served with immutable caching; the poster is the LCP element, so keep
+  it compressed and correctly cropped. Video is skipped on small screens, reduced-motion and
+  Save-Data connections.
 - **Project imagery:** replace the JPEGs in `public/images/projects/`. Slugs and copy live in
   `lib/site-data.ts` and are seeded into PostgreSQL; edit them in `/admin/projects` afterwards.
 - **Photo gallery:** `img1.jpg`–`img4.jpg` and the Pexels JPEG in `public/images/` are rendered by
