@@ -12,14 +12,16 @@ export function VideoController() {
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as SaveDataNavigator).connection?.saveData ?? false;
-    if (reduceMotion || saveData) return;
-    const timer = window.setTimeout(() => setMounted(true), 150);
-    return () => window.clearTimeout(timer);
+    const smallScreen = window.matchMedia("(max-width: 767px)").matches;
+    if (reduceMotion || saveData || smallScreen) return;
+
+    const timer = globalThis.setTimeout(() => setMounted(true), 2000);
+    return () => globalThis.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !ready) return;
+    if (!video) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
@@ -32,7 +34,7 @@ export function VideoController() {
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [ready]);
+  }, [mounted]);
 
   if (!mounted) return null;
 
@@ -41,11 +43,10 @@ export function VideoController() {
   return (
     <video
       ref={videoRef}
-      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       aria-hidden="true"
       tabIndex={-1}
       onCanPlay={() => setReady(true)}
@@ -53,15 +54,7 @@ export function VideoController() {
         ready ? "opacity-100" : "opacity-0"
       }`}
     >
-      {externalUrl ? (
-        <source src={externalUrl} type="video/mp4" />
-      ) : (
-        <>
-          <source src="/images/13317474_1080_1920_24fps.mp4" type="video/mp4" />
-          <source src="/video/orbit-craft-hero.webm" type="video/webm" />
-          <source src="/video/orbit-craft-hero.mp4" type="video/mp4" />
-        </>
-      )}
+      <source src={externalUrl ?? "/video/orbit-craft-hero.mp4"} type="video/mp4" />
     </video>
   );
 }

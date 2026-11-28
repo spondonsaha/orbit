@@ -166,6 +166,7 @@ export async function createAppointment(
             },
           );
         } catch (error) {
+          logError("Appointment database transaction failed", error);
           if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
             continue;
           }

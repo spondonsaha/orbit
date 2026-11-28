@@ -42,7 +42,7 @@ pages and the sitemap refresh immediately.
 See `.env.example` for the full list. Important groups:
 
 - **Core:** `DATABASE_URL` (Neon pooled connection for the app), `DIRECT_URL` (Neon direct connection
-  for Prisma migrations), `NEXT_PUBLIC_SITE_URL` (set to the real HTTPS origin).
+  for Prisma migrations), `SITE_URL` (set to the real HTTPS origin).
 - **Local fallbacks:** `ENABLE_LOCAL_FALLBACKS` defaults to false. Keep it false on Vercel; the
   read-only serverless filesystem must not be used as an appointment store. Enable it only for local
   `next start` verification without PostgreSQL.
@@ -69,7 +69,7 @@ Never expose `DATABASE_URL`, `AUTH_SECRET`, SMTP credentials or admin credential
    - `DIRECT_URL`: the **direct** string (host does not include `-pooler`), used by Prisma migrations.
 2. Push this repository to GitHub and import it into Vercel with the Next.js preset.
 3. Add all variables from `.env.example` in Vercel. At minimum set `DATABASE_URL`, `DIRECT_URL`,
-   `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, SMTP settings, and the real
+   `SITE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, SMTP settings, and the real
    NAP/chat values. Leave `ENABLE_LOCAL_FALLBACKS` unset or `false`.
 4. Run migrations and seed once against Neon from a trusted machine:
 
@@ -99,8 +99,9 @@ standalone Next.js build on port 3000.
 
 - **Logo:** replace `public/images/orbit-craft-logo.jpeg` (the supplied logo is already in place).
 - **Hero poster/video:** replace `public/images/hero-poster.avif` and
-  `public/images/13317474_1080_1920_24fps.mp4`, or set `NEXT_PUBLIC_HERO_VIDEO_URL`. Legacy fallbacks
-  live in `public/video/`. The poster is the LCP element; keep it compressed and correctly cropped.
+  `public/video/orbit-craft-hero.mp4`, or set `NEXT_PUBLIC_HERO_VIDEO_URL`. The loaded MP4 is H.264,
+  720px wide, Web-optimized and muted; the poster is the LCP element, so keep it compressed and
+  correctly cropped. Video is skipped on small screens, reduced-motion and Save-Data connections.
 - **Project imagery:** replace the JPEGs in `public/images/projects/`. Slugs and copy live in
   `lib/site-data.ts` and are seeded into PostgreSQL; edit them in `/admin/projects` afterwards.
 - **Photo gallery:** `img1.jpg`–`img4.jpg` and the Pexels JPEG in `public/images/` are rendered by
@@ -110,7 +111,7 @@ standalone Next.js build on port 3000.
 
 ## SEO launch checklist
 
-- Verify the production origin in Google Search Console and set `NEXT_PUBLIC_SITE_URL` to it.
+- Verify the production origin in Google Search Console and set `SITE_URL` to it.
 - Submit `https://your-domain/sitemap.xml`; confirm `robots.txt` allows CSS/JS and blocks only
   `/admin` and `/api`.
 - Test structured data with the Rich Results Test (Organization, RealEstateAgent, Residence,

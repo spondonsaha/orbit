@@ -1,7 +1,7 @@
 import type { Interest, ProjectStatus } from "@prisma/client";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://orbitcraft.example";
+  process.env.SITE_URL?.replace(/\/$/, "") ?? "https://orbitcraft.example";
 
 export const SITE = {
   name: "Orbit Craft",
